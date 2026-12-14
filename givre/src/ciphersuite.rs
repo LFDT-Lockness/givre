@@ -53,10 +53,6 @@ pub trait Ciphersuite: Sized + Clone + Copy + Eq + core::fmt::Debug {
     /// Indicates that the ciphersuite outputs taproot-compatible signatures
     const IS_TAPROOT: bool = false;
 
-    /// HD derivation algorithm recommended to be used with this ciphersuite
-    #[cfg(feature = "hd-wallet")]
-    type HdAlgo: hd_wallet::HdWallet<Self::Curve>;
-
     /// `H1` hash function as defined in the draft
     ///
     /// Accepts a list of bytestring, that'll be concatenated before hashing.
@@ -154,6 +150,13 @@ pub trait Ciphersuite: Sized + Clone + Copy + Eq + core::fmt::Debug {
     fn deserialize_normalized_point(
         bytes: &[u8],
     ) -> Result<NormalizedPoint<Self, Point<Self::Curve>>, InvalidPoint>;
+}
+
+/// Ciphersuite that supports non-hardened HD wallet derivation
+#[cfg(feature = "hd-wallet")]
+pub trait SupportsHd: Ciphersuite {
+    /// HD derivation algorithm recommended to be used with this ciphersuite
+    type HdAlgo: hd_wallet::HdWallet<Self::Curve>;
 }
 
 /// Nonce generation as defined in [Section 4.1](https://www.ietf.org/archive/id/draft-irtf-cfrg-frost-15.html#name-nonce-generation)

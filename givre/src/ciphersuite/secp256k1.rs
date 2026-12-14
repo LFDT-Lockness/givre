@@ -14,9 +14,6 @@ impl Ciphersuite for Secp256k1 {
     type Digest = sha2::Sha256;
     type MultiscalarMul = generic_ec::multiscalar::Default;
 
-    #[cfg(feature = "hd-wallet")]
-    type HdAlgo = hd_wallet::Slip10;
-
     fn h1(msg: &[&[u8]]) -> generic_ec::Scalar<Self::Curve> {
         hash_to_scalar(msg, &[Self::NAME.as_bytes(), b"rho"])
     }
@@ -87,6 +84,10 @@ impl Ciphersuite for Secp256k1 {
         let point = Self::deserialize_point(bytes)?;
         Ok(Self::normalize_point(point))
     }
+}
+#[cfg(feature = "hd-wallet")]
+impl super::SupportsHd for Secp256k1 {
+    type HdAlgo = hd_wallet::Slip10;
 }
 
 fn hash_to_scalar(

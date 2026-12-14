@@ -4,7 +4,7 @@ mod test_vectors;
 #[generic_tests::define(attrs(test_case::case, test))]
 mod generic {
     use anyhow::Context;
-    use givre::Ciphersuite;
+    use givre::ciphersuite::{Ciphersuite, SupportsHd};
     use givre_tests::ExternalVerifier;
     use rand::{seq::SliceRandom, Rng, RngCore};
 
@@ -14,7 +14,7 @@ mod generic {
     #[test_case::case(Some(3), 5; "t3n5")]
     #[test_case::case(Some(5), 5; "t5n5")]
     #[test_case::case(None, 5; "n5")]
-    fn sign<C: Ciphersuite + ExternalVerifier>(t: Option<u16>, n: u16) {
+    fn sign<C: Ciphersuite + SupportsHd + ExternalVerifier>(t: Option<u16>, n: u16) {
         let mut rng = rand_dev::DevRng::new();
 
         // Emulate keygen via trusted dealer

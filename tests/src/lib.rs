@@ -1,8 +1,8 @@
 use anyhow::{Context, Result};
 use givre::{
+    ciphersuite::{Ciphersuite, SupportsHd},
     generic_ec::{Curve, NonZero, Point},
     signing::aggregate::Signature,
-    Ciphersuite,
 };
 
 pub trait ExternalVerifier: Ciphersuite {
@@ -51,7 +51,7 @@ impl ExternalVerifier for givre::ciphersuite::Ed25519 {
         }
 
         let pk = if !hd_derivation_path.is_empty() {
-            derive_child_key::<_, Self::HdAlgo>(
+            derive_child_key::<_, <Self as SupportsHd>::HdAlgo>(
                 pk,
                 chain_code.context("missing chain code")?,
                 hd_derivation_path,

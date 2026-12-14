@@ -17,9 +17,6 @@ impl Ciphersuite for Bitcoin {
 
     const IS_TAPROOT: bool = true;
 
-    #[cfg(feature = "hd-wallet")]
-    type HdAlgo = hd_wallet::Slip10;
-
     fn h1(msg: &[&[u8]]) -> generic_ec::Scalar<Self::Curve> {
         Secp256k1::h1(msg)
     }
@@ -98,6 +95,11 @@ impl Ciphersuite for Bitcoin {
         let point = Self::deserialize_point(&buf)?;
         super::NormalizedPoint::try_normalize(point).map_err(|_| generic_ec::errors::InvalidPoint)
     }
+}
+
+#[cfg(feature = "hd-wallet")]
+impl super::SupportsHd for Bitcoin {
+    type HdAlgo = hd_wallet::Slip10;
 }
 
 #[cfg(feature = "std")]

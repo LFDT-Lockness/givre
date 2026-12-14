@@ -61,7 +61,13 @@ impl<'a, C: Ciphersuite> SigningBuilder<'a, C> {
             taproot_merkle_root: None,
         }
     }
+}
 
+#[cfg(feature = "hd-wallet")]
+impl<'a, C> SigningBuilder<'a, C>
+where
+    C: Ciphersuite + crate::ciphersuite::SupportsHd,
+{
     /// Specifies HD derivation path
     ///
     /// Uses default HD derivation algorithm defined for the ciphersuite in [`Ciphersuite::HdAlgo`].
@@ -72,27 +78,6 @@ impl<'a, C: Ciphersuite> SigningBuilder<'a, C> {
     /// Returns error if the key doesn't support HD derivation, or if the path is invalid
     #[cfg(feature = "hd-wallet")]
     pub fn set_derivation_path<Index>(
-        self,
-        path: impl IntoIterator<Item = Index>,
-    ) -> Result<
-        Self,
-        crate::key_share::HdError<<hd_wallet::NonHardenedIndex as TryFrom<Index>>::Error>,
-    >
-    where
-        hd_wallet::NonHardenedIndex: TryFrom<Index>,
-    {
-        self.set_derivation_path_with_algo::<C::HdAlgo, _>(path)
-    }
-
-    /// Specifies HD derivation path
-    ///
-    /// Uses HD derivation algorithm defined by [`hd_wallet::HdWallet`] trait.
-    ///
-    /// If called twice, the second call overwrites the first.
-    ///
-    /// Returns error if the key doesn't support HD derivation, or if the path is invalid
-    #[cfg(feature = "hd-wallet")]
-    pub fn set_derivation_path_with_algo<HdAlgo: hd_wallet::HdWallet<C::Curve>, Index>(
         mut self,
         path: impl IntoIterator<Item = Index>,
     ) -> Result<
@@ -108,12 +93,15 @@ impl<'a, C: Ciphersuite> SigningBuilder<'a, C> {
             .key_share
             .extended_public_key()
             .ok_or(HdError::DisabledHd)?;
-        let additive_shift = utils::derive_additive_shift::<C::Curve, HdAlgo, _>(public_key, path)
-            .map_err(HdError::InvalidPath)?;
+        let additive_shift =
+            utils::derive_additive_shift::<C::Curve, C::HdAlgo, _>(public_key, path)
+                .map_err(HdError::InvalidPath)?;
         self.hd_additive_shift = Some(additive_shift);
         Ok(self)
     }
+}
 
+impl<'a, C: Ciphersuite> SigningBuilder<'a, C> {
     /// Tweaks the key with specified merkle root following [BIP-341]
     ///
     /// Note that the taproot spec requires that any key must be tweaked. By default, if this
